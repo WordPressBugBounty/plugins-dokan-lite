@@ -2364,6 +2364,31 @@ article.dokan-notice-single-notice-area span.dokan-single-announcement-date {
     height: auto !important;
     padding-top: 48px !important;
   }
+  .dokan-dashboard .dokan-dash-sidebar #dokan-navigation ul.dokan-dashboard-menu li.has-submenu:not(.active):after {
+    content: none;
+  }
+  .dokan-dashboard .dokan-dash-sidebar #dokan-navigation ul.dokan-dashboard-menu li.has-submenu:not(.active) > a i.menu-dropdown {
+    display: inline-block;
+  }
+  .dokan-dashboard .dokan-dash-sidebar #dokan-navigation ul.dokan-dashboard-menu li.has-submenu:not(.active) ul.navigation-submenu {
+    display: none;
+  }
+  .dokan-dashboard .dokan-dash-sidebar #dokan-navigation ul.dokan-dashboard-menu li.has-submenu:not(.active).submenu-open > a i.menu-dropdown:before {
+    content: "\f0d7";
+  }
+  .dokan-dashboard .dokan-dash-sidebar #dokan-navigation ul.dokan-dashboard-menu li.has-submenu:not(.active).submenu-open ul.navigation-submenu {
+    display: block;
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    padding: 3px 0;
+    box-shadow: none;
+  }
+  .dokan-dashboard .dokan-dash-sidebar #dokan-navigation ul.dokan-dashboard-menu li.has-submenu:not(.active).submenu-open ul.navigation-submenu li {
+    padding-left: 1.3em;
+  }
 }
 @media screen and (max-width: 768px) {
   .dokan-dashboard #dokan-dashboard-fullwidth-wrapper {
@@ -2499,14 +2524,23 @@ div.media-sidebar a.edit-attachment {
 }
 .dokan-dashboard .dokan-dashboard-content article.dashboard-content-area .dashboard-widget.orders {
   overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.dokan-dashboard .dokan-dashboard-content article.dashboard-content-area .dashboard-widget.orders .widget-title {
+  flex: 0 0 100%;
 }
 .dokan-dashboard .dokan-dashboard-content article.dashboard-content-area .dashboard-widget.orders .content-half-part {
-  width: 50%;
+  flex: 1 1 180px;
+  min-width: 0;
+  width: auto;
   padding: 0;
-  float: left;
+  float: none;
 }
-.dokan-dashboard .dokan-dashboard-content article.dashboard-content-area .dashboard-widget.orders #order-stats {
-  padding: 20px;
+.dokan-dashboard .dokan-dashboard-content article.dashboard-content-area .dashboard-widget.orders .content-half-part:last-child {
+  height: 180px;
+  padding: 10px;
 }
 .dokan-dashboard .dokan-dashboard-content article.dashboard-content-area .dashboard-widget.products .pull-right a {
   -moz-border-radius: 0;
@@ -2521,6 +2555,9 @@ div.media-sidebar a.edit-attachment {
 }
 .dokan-dashboard .dokan-dashboard-content article.dashboard-content-area .dashboard-widget .chart-placeholder.main {
   height: 347px;
+}
+.dokan-dashboard .dokan-dashboard-content article.dashboard-content-area .dashboard-widget .list-count {
+  margin-left: 0;
 }
 .dokan-dashboard .dokan-dashboard-content article.dashboard-content-area .dashboard-widget .list-count a {
   color: #6d6d6d;
