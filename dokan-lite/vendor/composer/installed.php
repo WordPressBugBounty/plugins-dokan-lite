@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'wedevs/dokan',
-        'pretty_version' => 'v5.3.9',
-        'version' => '5.3.9.0',
-        'reference' => 'a5ef4d624a905b8c7be086e1169fa43ed2ea9083',
+        'pretty_version' => 'v5.3.10',
+        'version' => '5.3.10.0',
+        'reference' => '43aca6478553e46892b5f43ce4f86e144aac2945',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -38,9 +38,9 @@
             'dev_requirement' => false,
         ),
         'wedevs/dokan' => array(
-            'pretty_version' => 'v5.3.9',
-            'version' => '5.3.9.0',
-            'reference' => 'a5ef4d624a905b8c7be086e1169fa43ed2ea9083',
+            'pretty_version' => 'v5.3.10',
+            'version' => '5.3.10.0',
+            'reference' => '43aca6478553e46892b5f43ce4f86e144aac2945',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
