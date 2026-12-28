@@ -1,0 +1,1 @@
+<?php return array('dependencies' => array('dokan-plugin-ui', 'dokan-react-components', 'react', 'react-jsx-runtime', 'wp-api-fetch', 'wp-date', 'wp-dom-ready', 'wp-element', 'wp-hooks', 'wp-html-entities', 'wp-i18n', 'wp-url'), 'version' => '3fd0bca623fe13e826d3');
