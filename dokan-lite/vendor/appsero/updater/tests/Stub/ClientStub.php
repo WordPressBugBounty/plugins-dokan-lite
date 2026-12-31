@@ -40,6 +40,13 @@ class ClientStub
      */
     public $send_request_calls = 0;
 
+    /**
+     * Timeout passed to the last send_request() call, in seconds.
+     *
+     * @var int|null
+     */
+    public $request_timeout = null;
+
     public function license()
     {
         return new class {
@@ -50,9 +57,10 @@ class ClientStub
         };
     }
 
-    public function send_request( $params, $route, $blocking = false )
+    public function send_request( $params, $route, $blocking = false, $timeout = 30 )
     {
         $this->send_request_calls++;
+        $this->request_timeout = $timeout;
 
         return $this->request_response;
     }

@@ -154,13 +154,6 @@ class Updater
      */
     private function get_cached_version_info()
     {
-        global $pagenow;
-
-        // If updater page, fetch from API now
-        if ('update-core.php' === $pagenow) {
-            return false; // Force to fetch data
-        }
-
         $value = get_transient($this->cache_key);
 
         if (!$value || !isset($value->name)) {
@@ -197,6 +190,22 @@ class Updater
         }
 
         set_transient($this->cache_key, $value, 3 * HOUR_IN_SECONDS);
+
+        // Used only when a later check fails. The download link in the version
+        // info is valid for 24 hours, so do not keep it longer.
+        set_transient($this->cache_key . '_last_good', $value, 24 * HOUR_IN_SECONDS);
+    }
+
+    /**
+     * Get the version info from the last successful check
+     *
+     * @return object|bool
+     */
+    private function get_last_good_version_info()
+    {
+        $value = get_transient($this->cache_key . '_last_good');
+
+        return is_object($value) ? $value : false;
     }
 
     /**
@@ -218,7 +227,9 @@ class Updater
 
         $route = 'v2/update/' . $this->client->hash . '/check';
 
-        $response = $this->client->send_request($params, $route, true);
+        // This call blocks the page load, so give up after 10 seconds. Older
+        // versions of appsero/client ignore the argument and wait 30 seconds.
+        $response = $this->client->send_request($params, $route, true, 10);
 
         if (is_wp_error($response)) {
             return false;
@@ -326,12 +337,33 @@ class Updater
      */
     private function get_version_info()
     {
-        $version_info = $this->get_cached_version_info();
+        global $pagenow;
+
+        $cached_info = $this->get_cached_version_info();
+
+        // The Updates page asks the API even when version info is cached
+        if (false !== $cached_info && 'update-core.php' !== $pagenow) {
+            return $cached_info;
+        }
+
+        $failed_key = $this->cache_key . '_failed';
+
+        // The last check failed, do not repeat the blocking call on every request.
+        // Without the last good info, an update_plugins transient rebuilt now would
+        // lose the update until its next rebuild, which can take 12 hours.
+        if (get_transient($failed_key)) {
+            return $cached_info ?: $this->get_last_good_version_info();
+        }
+
+        $version_info = $this->get_project_latest_version();
 
         if (false === $version_info) {
-            $version_info = $this->get_project_latest_version();
-            $this->set_cached_version_info($version_info);
+            set_transient($failed_key, 1, 5 * MINUTE_IN_SECONDS);
+
+            return $cached_info ?: $this->get_last_good_version_info();
         }
+
+        $this->set_cached_version_info($version_info);
 
         return $version_info;
     }
@@ -390,12 +422,33 @@ class Updater
     }
 
     /**
+     * Check if the current request lists or installs plugin updates
+     *
+     * @return bool
+     */
+    private function is_plugin_update_request()
+    {
+        global $pagenow;
+
+        if ('admin-ajax.php' === $pagenow) {
+            return isset($_REQUEST['action']) && 'update-plugin' === $_REQUEST['action'];
+        }
+
+        return in_array($pagenow, ['plugins.php', 'update.php', 'update-core.php'], true);
+    }
+
+    /**
      * Show warning notice for required plugins
      *
      * @return void
      */
     protected function show_warning_notice() {
-        $version_info = $this->get_version_info();
+        // Other admin requests only need the cached info, to keep a blocked update
+        // out of the update count in the admin menu. They must not wait for the API.
+        $version_info = $this->is_plugin_update_request()
+            ? $this->get_version_info()
+            : $this->get_cached_version_info();
+
         if ( false === $version_info || ! is_object( $version_info ) || ! isset( $version_info->new_version ) ) {
             return;
         }
